@@ -234,7 +234,7 @@ class CustomerAccountDialog(W.Dialog):
         self.t_ledger = W.Table([("Date", "dt"), ("Reference", "text"), ("Description", "text"), ("Charges", "money"),
                                  ("Payments", "money"), ("Balance", "money")])
         for w, t in ((self.t_rentals, "Rental History"), (self.t_sales, "Sales History"), (self.t_pay, "Payment History"),
-                     (self.t_issues, "Damage & Late Returns"), (self.t_ledger, "Account Ledger")):
+                     (self.t_issues, "Damage && Late Returns"), (self.t_ledger, "Account Ledger")):
             self.tabs.addTab(w, t)
         self.layout_.addWidget(self.tabs, 1)
         self.add_buttons("Close", self.accept, cancel_text="Close")
