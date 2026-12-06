@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+build/
+dist/
+installer_output/
+*.spec
+ui_shots/
+*.bnrbak
+license_private.key
+*_keys_issued.csv
+bm_offscreen_screen.json
+venv/
+.venv/
