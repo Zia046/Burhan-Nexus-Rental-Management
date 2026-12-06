@@ -9,7 +9,7 @@ import math
 from ..money import mul
 from . import inventory, payments, settings
 from .common import (CASH_METHOD, DEPOSIT_METHOD, ServiceError, audit, clean, minutes_between, next_number,
-                     now, now_text, parse_dt, positive_int, require, to_text, can, add_minutes, day_range)
+                     now_text, parse_dt, positive_int, require, to_text, can, add_minutes, day_range)
 
 RETURN_CONDITIONS = ("Good", "Damaged", "Under Repair", "Missing")
 CHARGE_LABELS = {"rental": "Rental Charges", "extension": "Extension Charges", "additional": "Additional Charges",

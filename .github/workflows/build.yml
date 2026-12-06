@@ -1,0 +1,100 @@
+name: Build Windows installer
+
+on:
+  workflow_dispatch:          # "Run workflow" button in the Actions tab
+  push:
+    branches: [main]          # every push tests and builds a fresh installer
+    tags: ["v*"]              # a tag like v1.0.0 also attaches the installer to that Release
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt
+
+      - name: Run all automated tests (financial, inventory, backup, UI)
+        env:
+          UI_SHOTS: ui_shots
+        run: python -X faulthandler -m pytest -v -rs --junitxml=test-results.xml
+
+      - name: Upload test results and screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results-and-screenshots
+          path: |
+            test-results.xml
+            ui_shots/*.png
+
+      - name: Publish the window screenshots (for checking the layout)
+        if: github.ref == 'refs/heads/main' && hashFiles('ui_shots/*.png') != ''
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ui-screenshots
+          name: Window screenshots (automatic check, not a download for users)
+          body: Made by the automatic tests on every build. Not needed by users.
+          prerelease: true
+          make_latest: false
+          files: ui_shots/*.png
+
+      - name: Build the program
+        run: >
+          pyinstaller --noconfirm --clean --onedir --windowed
+          --name BNRentalManagement --icon assets/app.ico
+          --add-data "assets;assets"
+          --hidden-import PySide6.QtPdf --hidden-import PySide6.QtPrintSupport
+          --hidden-import openpyxl
+          main.py
+
+      - name: Build the License Key Generator (owner only)
+        run: >
+          pyinstaller --noconfirm --clean --onefile --windowed
+          --name BNRentalKeyGenerator --icon assets/app.ico
+          --paths . tools/keygen_gui.py
+
+      - name: Install Inno Setup
+        run: choco install innosetup -y --no-progress
+
+      - name: Build the installer
+        run: |
+          $v = python -c "from rental.config import APP_VERSION; print(APP_VERSION)"
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" "/DAppVersion=$v" installer.iss
+
+      - name: Upload installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: BNRentalManagement-Setup
+          path: installer_output/BNRentalManagement-Setup.exe
+
+      - name: Upload key generator (owner only - needs your private key file)
+        uses: actions/upload-artifact@v4
+        with:
+          name: BNRentalKeyGenerator
+          path: dist/BNRentalKeyGenerator.exe
+
+      - name: Publish the installer on the Releases page
+        if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: windows-latest
+          name: Burhan Nexus Rental Management (Windows, latest)
+          body: Download BNRentalManagement-Setup.exe and run it. Your data is kept when you install a new version. This file is replaced by every new build.
+          files: installer_output/BNRentalManagement-Setup.exe
+          make_latest: true
+
+      - name: Attach installer to the tagged Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: installer_output/BNRentalManagement-Setup.exe

@@ -1,0 +1,10 @@
+Burhan Nexus Rental Management
+
+* Works completely offline - no internet needed.
+* Your data is saved in D:\BurhanNexusRentalData (or C:\BurhanNexusRentalData when there is no drive D:).
+  Installing a new version keeps all your data. Uninstalling does not delete it.
+* The first start gives a 7-day free trial. After that a License Key is needed
+  (1 month, 1 year or lifetime) - contact Burhan Nexus: +92 347 5093446.
+* Make regular backups (Settings > Backup & Restore), preferably to a USB drive.
+
+Developed by Burhan Nexus
