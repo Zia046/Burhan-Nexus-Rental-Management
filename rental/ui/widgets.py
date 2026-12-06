@@ -214,7 +214,7 @@ class SortItem(QTableWidgetItem):
                 return a < b
             except TypeError:
                 pass
-        return super().__lt__(other)
+        return self.text().lower() < other.text().lower()
 
 
 class Table(QTableWidget):

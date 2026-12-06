@@ -121,11 +121,11 @@ class ReceivePaymentDialog(W.Dialog):
                                        + (f"    Credit: {W.money_text(db, bal['credit'])}" if bal["credit"] else ""),
                                        "subtitle"))
         f = QFormLayout()
-        self.target = W.combo([("Oldest dues first (automatic)", None)] +
-                              [(f"{d['number']}  -  due {W.money_text(db, d['balance'])}", (d["doc_type"], d["doc_id"]))
+        self.target = W.combo([("Oldest dues first (automatic)", "")] +
+                              [(f"{d['number']}  -  due {W.money_text(db, d['balance'])}", f"{d['doc_type']}:{d['doc_id']}")
                                for d in payments.outstanding_docs(db, customer_id)])
         if doc:
-            W.set_combo(self.target, doc)
+            W.set_combo(self.target, f"{doc[0]}:{doc[1]}")
         self.amount = W.MoneyEdit(0)
         self.method = W.combo(PAYMENT_METHODS)
         self.ptype = W.combo(["Partial Payment", "Final Payment", "Balance Payment", "Advance", "Additional Payment"])
@@ -144,15 +144,22 @@ class ReceivePaymentDialog(W.Dialog):
         self.layout_.addStretch(1)
         self.add_buttons("Receive Payment", self.save)
 
-    def _fill_due(self):
+    def _target(self):
         t = self.target.currentData()
+        if not t:
+            return None
+        kind, _, num = t.partition(":")
+        return kind, int(num)
+
+    def _fill_due(self):
+        t = self._target()
         if t:
             self.amount.set_paisa(payments.doc_balance(self.db, *t))
 
     @W.safe
     def save(self):
         amt = self.amount.paisa()
-        t = self.target.currentData()
+        t = self._target()
         allocs = [(t[0], t[1], min(amt, payments.doc_balance(self.db, *t)))] if t else None
         pid = payments.record_payment(self.db, self.customer_id, amt, self.method.currentData(),
                                       self.ptype.currentData(), allocs, self.notes.text(), W.dt_value(self.when))

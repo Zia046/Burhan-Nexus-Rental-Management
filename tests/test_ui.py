@@ -4,7 +4,6 @@ Opens every page and dialog, runs a complete rental -> partial return -> final r
 an expense and every report through the actual widgets, and saves screenshots to the UI_SHOTS folder."""
 import json
 import os
-from datetime import datetime, timedelta
 
 import pytest
 
@@ -44,6 +43,8 @@ def env(tmp_path, qapp, monkeypatch):
     monkeypatch.setattr(W, "info", lambda *a, **k: messages.append(("info", a[1] if len(a) > 1 else "")))
     monkeypatch.setattr(W, "error", lambda *a, **k: messages.append(("error", a[1] if len(a) > 1 else "")))
     monkeypatch.setattr(W, "confirm", lambda *a, **k: False)
+    monkeypatch.setattr(QtWidgets.QMessageBox, "critical",
+                        staticmethod(lambda *a, **k: messages.append(("error", a[2] if len(a) > 2 else ""))))
     data = tmp_path / "data"
     db = auth.register(data, "Burhan Nexus Rentals", "Ziaullah", "03475093446", "Jowar Chowk, Buner", "", None,
                        "admin", PW, PW)
