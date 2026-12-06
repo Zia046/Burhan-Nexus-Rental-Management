@@ -48,6 +48,7 @@ class DashboardPage(W.Page):
         lay.addLayout(grid)
         self.alerts_box = QVBoxLayout()
         self.alerts_box.setSpacing(5)
+        self.alert_labels = []
         lay.addWidget(W.label("Alerts", "section"))
         lay.addLayout(self.alerts_box)
         tables = QHBoxLayout()
@@ -74,21 +75,27 @@ class DashboardPage(W.Page):
         for key, _, _, money in CARDS:
             v = f[key]
             self.cards[key].set(plain(v) if money else f"{v:,}")
-        while self.alerts_box.count():
-            w = self.alerts_box.takeAt(0).widget()
-            if w:
-                w.deleteLater()
         alerts = dashboard.alerts(self.db)
-        if not alerts:
-            self.alerts_box.addWidget(W.label("No alerts. Everything is in order.", "alertInfo"))
-        for a in alerts[:12]:
-            name = {"danger": "alertDanger", "warning": "alertWarning"}.get(a["level"], "alertInfo")
-            lab = QLabel(f"{a['kind']}:  {a['text']}")
-            lab.setObjectName(name)
+        items = [("alertInfo", "No alerts. Everything is in order.")] if not alerts else [
+            ({"danger": "alertDanger", "warning": "alertWarning"}.get(a["level"], "alertInfo"),
+             f"{a['kind']}:  {a['text']}") for a in alerts[:12]]
+        if len(alerts) > 12:
+            items.append(("subtitle", f"... and {len(alerts) - 12} more (see Reports)"))
+        while len(self.alert_labels) < len(items):
+            lab = QLabel()
             lab.setWordWrap(True)
             self.alerts_box.addWidget(lab)
-        if len(alerts) > 12:
-            self.alerts_box.addWidget(W.label(f"... and {len(alerts) - 12} more", "subtitle"))
+            self.alert_labels.append(lab)
+        for i, lab in enumerate(self.alert_labels):
+            if i < len(items):
+                name, text = items[i]
+                lab.setObjectName(name)
+                lab.setText(text)
+                lab.style().unpolish(lab)
+                lab.style().polish(lab)
+                lab.show()
+            else:
+                lab.hide()
         rs = dashboard.recent_rentals(self.db)
         self.rentals.fill([[r["rental_no"], r["customer"], r["items"], r["display_status"], r["balance"]] for r in rs],
                           [r["id"] for r in rs])

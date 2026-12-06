@@ -452,7 +452,10 @@ class RentalDetailsDialog(W.Dialog):
             self.tabs.addTab(w, t)
         body.addWidget(self.tabs, 3)
         panel = QGroupBox("Amounts")
-        self.amounts = QFormLayout(panel)
+        pl = QVBoxLayout(panel)
+        self.amounts = W.AmountPanel()
+        pl.addWidget(self.amounts)
+        pl.addStretch(1)
         body.addWidget(panel, 1)
         self.layout_.addLayout(body, 1)
         self.add_buttons("Close", self.accept, "Close")
@@ -480,8 +483,6 @@ class RentalDetailsDialog(W.Dialog):
                          for e in s["extensions"]])
         self.t_ret.fill([[x["return_no"], x["returned_at"], x["notes"]] for x in s["returns"]],
                         [x["id"] for x in s["returns"]])
-        while self.amounts.rowCount():
-            self.amounts.removeRow(0)
         ch = s["charges"]
         rows = [("Rental Charges", ch["rental"])]
         for k in ("extension", "additional", "late", "damage", "missing", "repair", "other", "discount", "cancellation"):
@@ -491,12 +492,7 @@ class RentalDetailsDialog(W.Dialog):
                  ("Balance Due", s["balance"]), ("Deposit Collected", s["deposit"]["collected"]),
                  ("Deposit Applied", s["deposit"]["applied"]), ("Deposit Refunded", s["deposit"]["refunded"]),
                  ("Deposit Held", s["deposit"]["held"])]
-        for label_, v in rows:
-            lab = QLabel(plain(v))
-            lab.setAlignment(Qt.AlignmentFlag.AlignRight)
-            if label_ in ("Total Charges", "Balance Due", "Deposit Held"):
-                lab.setStyleSheet("font-weight: 800;")
-            self.amounts.addRow(label_, lab)
+        self.amounts.set_rows(rows, ("Total Charges", "Balance Due", "Deposit Held"))
         open_ = r["status"] == "Open"
         for b in (self.b_return, self.b_extend, self.b_cancel):
             b.setEnabled(open_)
@@ -711,7 +707,7 @@ class ReturnDialog(W.Dialog):
             for c, w in enumerate(cells):
                 self.grid.setCellWidget(r_i, c, w)
             self.w.append({"line": ln, "spins": spins, "late": late, "notes": notes, "auto_late": 0})
-        for c, wd in enumerate((220, 50, 150, 150, 70, 80, 95, 75, 110, 200)):
+        for c, wd in enumerate((210, 45, 150, 150, 70, 85, 110, 75, 110, 200)):
             self.grid.setColumnWidth(c, wd)
         self.grid.horizontalHeader().setStretchLastSection(True)
         self.layout_.addWidget(self.grid, 1)
@@ -729,7 +725,10 @@ class ReturnDialog(W.Dialog):
         f.addRow("Return Notes", self.notes)
         bottom.addWidget(g, 1)
         g2 = QGroupBox("Final Payment Calculation")
-        self.calc = QFormLayout(g2)
+        g2l = QVBoxLayout(g2)
+        self.calc = W.AmountPanel()
+        g2l.addWidget(self.calc)
+        g2l.addStretch(1)
         bottom.addWidget(g2, 1)
         g3 = QGroupBox("Payment and Deposit")
         f3 = QFormLayout(g3)
@@ -797,20 +796,13 @@ class ReturnDialog(W.Dialog):
 
     def update_totals(self):
         t = self._totals()
-        while self.calc.rowCount():
-            self.calc.removeRow(0)
         rows = [("Original Rental Charges", t["original"]), ("Additional Rental (extensions)", t["extension"]),
                 ("Late Charges", t["late"]), ("Damage / Repair Charges", t["damage"]),
                 ("Other / Missing Charges", t["other"]), ("Discount", t["discount"]),
                 ("Security Deposit Held", self.s["deposit"]["held"]), ("Total Payable", t["total"]),
                 ("Advance Already Received", t["advance"]), ("Previous Payments", t["previous"]),
                 ("Remaining Balance", t["remaining"]), ("Deposit Left After This", t["deposit_left"])]
-        for label_, v in rows:
-            lab = QLabel(plain(v))
-            lab.setAlignment(Qt.AlignmentFlag.AlignRight)
-            if label_ in ("Total Payable", "Remaining Balance"):
-                lab.setStyleSheet("font-weight: 800; font-size: 15px;")
-            self.calc.addRow(label_, lab)
+        self.calc.set_rows(rows, ("Total Payable", "Remaining Balance"))
 
     def auto_settle(self):
         """Use the deposit for what is due, refund the rest of the deposit; ask cash for anything still due."""

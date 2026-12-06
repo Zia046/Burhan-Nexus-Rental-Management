@@ -163,12 +163,13 @@ class AccountsPage(W.Page):
         self.day.dateChanged.connect(lambda *_: self.refresh())
         dl.addLayout(W.hbox(QLabel("Day"), self.day, None))
         cols = QHBoxLayout()
+        self.f_income, self.f_cash, self.f_close = W.AmountPanel(), W.AmountPanel(), W.AmountPanel()
         self.g_income = QGroupBox("Income (earned)")
-        self.f_income = QFormLayout(self.g_income)
+        QVBoxLayout(self.g_income).addWidget(self.f_income)
         self.g_cash = QGroupBox("Cash Movement (all methods)")
-        self.f_cash = QFormLayout(self.g_cash)
+        QVBoxLayout(self.g_cash).addWidget(self.f_cash)
         self.g_close = QGroupBox("Daily Closing (cash method)")
-        self.f_close = QFormLayout(self.g_close)
+        QVBoxLayout(self.g_close).addWidget(self.f_close)
         cols.addWidget(self.g_income)
         cols.addWidget(self.g_cash)
         cols.addWidget(self.g_close)
@@ -224,22 +225,15 @@ class AccountsPage(W.Page):
         c = s["closing"]
         if c:
             rows += [("Counted (closed)", c["counted_cash"]), ("Difference", c["difference"])]
+        rows.append(("Activity", f"{s['new_rentals']} rentals, {s['returns']} returns, {s['sales_count']} sales"))
         self._fill(self.f_close, rows)
         self.close_btn.setEnabled(not c)
         if not c:
             self.counted.set_paisa(s["closing_cash"])
-        self.f_close.addRow("Activity", QLabel(f"{s['new_rentals']} rentals, {s['returns']} returns, "
-                                               f"{s['sales_count']} sales"))
 
     @staticmethod
-    def _fill(form, rows):
-        while form.rowCount():
-            form.removeRow(0)
-        for label_, v in rows:
-            lab = QLabel(plain(v))
-            if label_ in ("Total Income", "Net Profit", "Net Cash Flow", "Expected Closing Cash"):
-                lab.setStyleSheet("font-weight: 800;")
-            form.addRow(label_, lab)
+    def _fill(panel, rows):
+        panel.set_rows(rows, ("Total Income", "Net Profit", "Net Cash Flow", "Expected Closing Cash"))
 
     @W.safe
     def close_day(self):

@@ -142,6 +142,10 @@ QLabel#alertInfo {{ background: #E0F2FE; color: #075985; border-radius: 8px; pad
 QGroupBox {{ background: {SURFACE}; border: 1px solid {LINE}; border-radius: 10px; margin-top: 14px; padding: 12px 10px 10px 10px;
     font-weight: 700; }}
 QGroupBox::title {{ subcontrol-origin: margin; left: 12px; padding: 0 6px; color: {NAVY}; }}
+QCheckBox::indicator {{ width: 16px; height: 16px; border: 1px solid {MUTED}; border-radius: 4px; background: #ffffff; }}
+QCheckBox::indicator:hover {{ border: 1px solid {PRIMARY}; }}
+QCheckBox::indicator:checked {{ background: {PRIMARY}; border: 1px solid {PRIMARY_PRESSED}; }}
+QCheckBox::indicator:disabled {{ background: {HEAD_BG}; }}
 QPushButton#success {{ background: {C_GREEN}; }}
 QPushButton#success:hover {{ background: #18723F; }}
 QPushButton#danger {{ background: {C_RED}; }}

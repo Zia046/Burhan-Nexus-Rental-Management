@@ -18,7 +18,7 @@ NAV = [
     ("customers", "Customers", None, "F5"),
     ("inventory", "Inventory", None, "F6"),
     ("maintenance", "Maintenance", None, "F7"),
-    ("sales", "Sales & POS", "sales", "F8"),
+    ("sales", "Sales && POS", "sales", "F8"),
     ("payments", "Payments", "payments", "F9"),
     ("expenses", "Expenses", "expenses", None),
     ("accounts", "Accounts", "reports", None),

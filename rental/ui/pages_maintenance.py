@@ -95,7 +95,7 @@ class MaintenancePage(W.Page):
                               ("Damage Date", "dt"), ("Damage Description", "text"), ("Repair Details", "text"),
                               ("Maintenance Date", "dt"), ("Repair Cost", "money"), ("Rental", "text")])
         l1.addWidget(self.table)
-        self.tabs.addTab(w1, "Damage & Repair")
+        self.tabs.addTab(w1, "Damage && Repair")
         w2 = QWidget()
         l2 = QVBoxLayout(w2)
         self.loss_status = W.combo([("Open", "Open"), ("Found", "Found"), ("Written Off", "Written Off"), ("All", "all")])

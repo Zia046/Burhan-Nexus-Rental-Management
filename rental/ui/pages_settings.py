@@ -28,14 +28,14 @@ class SettingsPage(W.Page):
             self.tabs.addTab(_scroll(self._company()), "Company")
             self.tabs.addTab(self._durations(), "Rental Durations")
             self.tabs.addTab(_scroll(self._late()), "Late Fees")
-            self.tabs.addTab(_scroll(self._printing()), "Invoice & Printing")
-            self.tabs.addTab(_scroll(self._general()), "Currency & Date")
+            self.tabs.addTab(_scroll(self._printing()), "Invoice && Printing")
+            self.tabs.addTab(_scroll(self._general()), "Currency && Date")
         if can(self.db, "backup"):
-            self.tabs.addTab(self._backup(), "Backup & Restore")
+            self.tabs.addTab(self._backup(), "Backup && Restore")
         if can(self.db, "users"):
             self.tabs.addTab(self._users(), "Users")
         self.tabs.addTab(_scroll(self._password()), "Change Password")
-        self.tabs.addTab(_scroll(self._about()), "License & About")
+        self.tabs.addTab(_scroll(self._about()), "License && About")
         self.outer.addWidget(self.tabs, 1)
 
     # ---------------- company ----------------

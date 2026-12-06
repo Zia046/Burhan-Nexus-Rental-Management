@@ -237,6 +237,7 @@ class Table(QTableWidget):
         h = self.horizontalHeader()
         h.setSectionResizeMode(QHeaderView.ResizeMode.Interactive)
         h.setStretchLastSection(True)
+        h.setSortIndicator(-1, Qt.SortOrder.AscendingOrder)     # keep the order given until the user clicks a header
         self._stretch = stretch
         self.doubleClicked.connect(lambda _: self.activated_row.emit(self.current_data()))
         sc = QShortcut(QKeySequence(Qt.Key.Key_Return), self)
@@ -412,6 +413,44 @@ class Dialog(QDialog):
         self.layout_.addWidget(box)
         self.ok_button = ok
         return ok
+
+
+class AmountPanel(QWidget):
+    """Label / amount rows that are updated in place (no widgets created or destroyed on every change)."""
+
+    BOLD = "font-weight: 800;"
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        from PySide6.QtWidgets import QGridLayout
+        self.grid = QGridLayout(self)
+        self.grid.setContentsMargins(4, 4, 4, 4)
+        self.grid.setVerticalSpacing(6)
+        self.grid.setColumnStretch(0, 1)
+        self.rows = []
+
+    def set_rows(self, rows, bold=()):
+        """rows: [(label, paisa or text)]; labels listed in `bold` are emphasised."""
+        while len(self.rows) < len(rows):
+            a, b = QLabel(), QLabel()
+            b.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+            n = len(self.rows)
+            self.grid.addWidget(a, n, 0)
+            self.grid.addWidget(b, n, 1)
+            self.rows.append((a, b))
+        for i, (a, b) in enumerate(self.rows):
+            if i < len(rows):
+                text, value = rows[i]
+                a.setText(text)
+                b.setText(plain(value) if isinstance(value, int) else str(value))
+                style = self.BOLD if text in bold else ""
+                a.setStyleSheet(style)
+                b.setStyleSheet(style)
+                a.show()
+                b.show()
+            else:
+                a.hide()
+                b.hide()
 
 
 def money_text(db, paisa) -> str:

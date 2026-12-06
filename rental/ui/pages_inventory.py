@@ -12,7 +12,7 @@ from . import widgets as W
 
 class ItemDialog(W.Dialog):
     def __init__(self, parent, db, item_id=None):
-        super().__init__(parent, "Edit Item" if item_id else "Add Inventory Item", 900, 720)
+        super().__init__(parent, "Edit Item" if item_id else "Add Inventory Item", 1060, 740)
         self.db, self.item_id = db, item_id
         self.image_path, self.remove_image = None, False
         item = inventory.get_item(db, item_id) if item_id else None
